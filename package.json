@@ -1,0 +1,7 @@
+{
+  "name": "smart-society",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js"
+  }
+}

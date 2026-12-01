@@ -11,7 +11,7 @@ const {
   updateProfile,
   getProfile
 } = require('../controllers/userController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, adminOnly } = require('../middleware/authMiddleware');
 const { uploadProfile } = require('../middleware/uploadMiddleware');
 
 router.post('/login', loginUser);
@@ -21,9 +21,9 @@ router.post('/setup-password', setupPassword);
 router.get('/profile', protect, getProfile);
 router.put('/profile', protect, uploadProfile.single('profilePicture'), updateProfile);
 
-router.post('/invite', protect, inviteUser);
-router.get('/', protect, getAllUsers);
-router.delete('/:id', protect, deleteUser);
-router.put('/:id/role', protect, updateUserRole);
+router.post('/invite', protect, adminOnly, inviteUser);
+router.get('/', protect, adminOnly, getAllUsers);
+router.delete('/:id', protect, adminOnly, deleteUser);
+router.put('/:id/role', protect, adminOnly, updateUserRole);
 
 module.exports = router;

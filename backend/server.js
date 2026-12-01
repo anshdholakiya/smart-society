@@ -1,4 +1,8 @@
 require('dotenv').config();
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET is required. Set it in backend/.env.');
+}
+
 const express = require('express');
 const cors = require('cors');
 const db = require('./models');
@@ -50,7 +54,8 @@ process.on('exit', (code) => {
   console.trace('Exit trace');
 });
 
-db.sequelize.sync({ alter: true })
+db.sequelize.authenticate()
+  .then(() => db.sequelize.sync())
   .then(() => {
     console.log(' Database synced successfully.');
     app.listen(PORT, () => {

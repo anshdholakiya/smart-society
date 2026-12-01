@@ -25,14 +25,14 @@ exports.loginUser = async (req, res) => {
 };
 
 exports.registerUser = async (req, res) => {
-  const { name, email, password, role } = req.body;
+  const { name, email, password } = req.body;
   if (await User.findOne({ where: { email } })) {
     return res.status(400).json({ message: 'User already exists' });
   }
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);
 
-  const user = await User.create({ name, email, password: hashedPassword, role, isSetup: true });
+  const user = await User.create({ name, email, password: hashedPassword, role: 'resident', isSetup: true });
 
   res.status(201).json({ token: generateToken(user.id, user.name, user.role) });
 };
@@ -54,7 +54,8 @@ exports.inviteUser = async (req, res) => {
       isSetup: false
     });
 
-    const inviteLink = `http://localhost:5173/setup-password/${token}`;
+    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const inviteLink = `${frontendUrl}/setup-password/${token}`;
 
     const message = `
       You have been invited to join the Smart Society Management system.
@@ -80,10 +81,9 @@ exports.inviteUser = async (req, res) => {
     } catch (err) {
       console.log('❌ Failed to send email.', err);
       
-      user.invitationToken = undefined;
-      await user.save({ validate: false });
+      await user.destroy();
 
-      return res.status(500).json({ message: 'Error sending email. Please try again later.' });
+      return res.status(500).json({ message: 'Error sending invitation email. Please try again later.' });
     }
   } catch (error) {
     console.error(error);

@@ -1,194 +1,96 @@
 # Smart Society Management System
 
-A comprehensive full-stack web application designed to streamline the management of residential societies. This system enables administrators and residents to handle user management, maintenance bills, complaints, notices, and statistical reporting efficiently.
+A full-stack society management application with a React/Vite frontend, an Express API, and PostgreSQL persistence through Sequelize.
 
 ## Features
 
-- **User Management**: Resident registration, authentication, and role-based access control
-- **Complaint System**: File, track, and resolve resident complaints
-- **Maintenance Bills**: Generate and manage monthly maintenance bills
-- **Notice Board**: Post and display important society notices
-- **Dashboard**: Overview of society statistics and quick access to key functions
-- **Admin Panel**: Manage residents, bills, and system settings
-- **File Uploads**: Support for image uploads using Cloudinary integration
+- Resident accounts with role-based dashboards
+- Maintenance bills and payment tracking
+- Complaints, notices, facility bookings, and society information
+- Profile and gallery image uploads through Cloudinary
 
-## Tech Stack
+## Technology
 
-### Backend
-- **Node.js** with Express.js framework
-- **PostgreSQL** database with Sequelize ORM
-- **JWT** for authentication
-- **Cloudinary** for image storage
-- **bcryptjs** for password hashing
-- **multer** for file uploads
+- Backend: Node.js, Express, Sequelize, PostgreSQL, JWT, bcrypt
+- Frontend: React, Vite, React Router, Axios
 
-### Frontend
-- **React** with Vite build tool
-- **Tailwind CSS** for styling
-- **React Router** for navigation
-- **Axios** for API calls
-- **Lucide React** for icons
+## Requirements
 
-## Prerequisites
+- Node.js 20.19+ (or 22.12+) and npm
+- PostgreSQL (local or hosted)
 
-- Node.js (v16 or higher)
-- PostgreSQL database
-- npm or yarn package manager
+## Local setup
 
-## Installation
+1. Install backend dependencies and configure PostgreSQL:
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd smart-society
-   ```
-
-2. **Backend Setup**
    ```bash
    cd backend
    npm install
+   cp -n .env.example .env
    ```
 
-3. **Frontend Setup**
+   Set `DB_URL` to your PostgreSQL connection string and replace `JWT_SECRET` with a long random value. For local PostgreSQL, keep `DB_SSL=false`; hosted PostgreSQL commonly requires SSL.
+
+2. Install frontend dependencies:
+
    ```bash
    cd ../frontend
    npm install
+   cp -n .env.example .env
    ```
 
-4. **Database Configuration**
-   - Create a PostgreSQL database
-   - Create a `.env` file in the `backend` directory with the following variables:
-     ```
-     DB_NAME=your_database_name
-     DB_USER=your_database_user
-     DB_PASS=your_database_password
-     DB_HOST=localhost
-     PORT=5000
-     JWT_SECRET=your_jwt_secret_key
-     CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-     CLOUDINARY_API_KEY=your_cloudinary_api_key
-     CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-     ```
+3. Start both servers from the project root:
 
-5. **Database Migration**
    ```bash
-   cd backend
-   # Run the database sync (ensure models are properly defined)
-   node -e "require('./models').sequelize.sync()"
-   ```
-
-## Usage
-
-1. **Start the Backend Server**
-   ```bash
-   cd backend
+   cd ..
    npm run dev
    ```
-   The server will start on `http://localhost:5000`
 
-2. **Start the Frontend Application**
-   ```bash
-   cd frontend
-   npm run dev
-   ```
-   The application will be available at `http://localhost:5173`
+   The launcher configures the API and invite URLs, starts both servers, and uses `http://127.0.0.1:5174` for the frontend and `http://localhost:5001` for the API. Press Ctrl+C to stop both. The backend creates missing database tables without altering existing ones.
 
-3. **Access the Application**
-   - Open your browser and navigate to `http://localhost:5173`
-   - Login with your credentials or set up a new account
+## Admin and resident accounts
 
-## API Endpoints
+There are no safe built-in demo passwords. Set account details in the ignored `backend/.env` file:
 
-### Authentication
-- `POST /api/users/login` - User login
-- `POST /api/users/register` - User registration
-- `POST /api/users/setup-password` - Password setup for invited users
+```dotenv
+ADMIN_EMAIL=admin@example.test
+ADMIN_PASSWORD=replace-with-a-unique-long-password
+ADMIN_NAME=Society Admin
 
-### Users
-- `GET /api/users` - Get all users (admin only)
-- `PUT /api/users/:id` - Update user information
-
-### Bills
-- `GET /api/bills` - Get all maintenance bills
-- `POST /api/bills` - Create new bill
-- `PUT /api/bills/:id` - Update bill
-- `DELETE /api/bills/:id` - Delete bill
-
-### Complaints
-- `GET /api/complaints` - Get all complaints
-- `POST /api/complaints` - File new complaint
-- `PUT /api/complaints/:id` - Update complaint status
-
-### Notices
-- `GET /api/notices` - Get all notices
-- `POST /api/notices` - Create new notice
-- `PUT /api/notices/:id` - Update notice
-- `DELETE /api/notices/:id` - Delete notice
-
-### Statistics
-- `GET /api/stats` - Get society statistics
-
-## Project Structure
-
-```
-smart-society/
-├── backend/
-│   ├── config/
-│   │   └── database.js
-│   ├── controllers/
-│   │   ├── billController.js
-│   │   ├── complaintController.js
-│   │   ├── noticeController.js
-│   │   ├── statsController.js
-│   │   └── userController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   └── uploadMiddleware.js
-│   ├── models/
-│   │   ├── Complaint.js
-│   │   ├── MaintenanceBill.js
-│   │   ├── Notice.js
-│   │   ├── User.js
-│   │   └── index.js
-│   ├── routes/
-│   │   ├── billRoutes.js
-│   │   ├── complaintRoutes.js
-│   │   ├── noticeRoutes.js
-│   │   ├── statsRoutes.js
-│   │   └── userRoutes.js
-│   ├── package.json
-│   └── server.js
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── AdminBills.jsx
-│   │   │   ├── ComplaintList.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── FileComplaint.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── ManageResidents.jsx
-│   │   │   ├── Notices.jsx
-│   │   │   ├── SetupPassword.jsx
-│   │   │   └── Sidebar.jsx
-│   │   ├── api.js
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── storage.js
-│   ├── package.json
-│   ├── vite.config.js
-│   └── tailwind.config.js
-└── README.md
+# Optional resident account; set both email and password or leave both blank.
+RESIDENT_EMAIL=resident@example.test
+RESIDENT_PASSWORD=replace-with-another-unique-long-password
+RESIDENT_NAME=Demo Resident
 ```
 
-## Contributing
+Then seed any missing accounts:
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+```bash
+cd backend
+npm run seed:accounts
+```
+
+The command hashes passwords before storing them. It creates accounts only when the email is unused; it does not reset or reveal passwords for existing accounts. Existing passwords are one-way hashed and cannot be recovered—change them through a deliberate reset flow instead. Public registration always creates a resident, never an administrator.
+
+Admins can also invite residents through the application. Invitation emails require `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, and `EMAIL_PASS`; set `FRONTEND_URL` to the address residents should use to accept the invite. Image uploads require the three `CLOUDINARY_*` variables. These integrations are optional; authentication and core database-backed features need only PostgreSQL and `JWT_SECRET`.
+
+## Notes
+
+- Keep real values in `backend/.env` and `frontend/.env`; never commit them.
+- `backend/.env.example` and `frontend/.env.example` contain placeholders only.
+- Schema sync creates missing tables but does not migrate changed columns. Use explicit database migrations for future schema changes.
+- The frontend defaults to `http://localhost:5000/api`; set `VITE_API_URL` to override it.
+
+## API groups
+
+- `/api/users` — login, registration, invitations, and resident profiles
+- `/api/bills` — maintenance bills
+- `/api/complaints` — resident complaints
+- `/api/notices` — society notices
+- `/api/bookings` — facility bookings
+- `/api/society` — society and facility information
+- `/api/stats` — dashboard statistics
 
 ## License
 
-This project is licensed under the ISC License.
+ISC
